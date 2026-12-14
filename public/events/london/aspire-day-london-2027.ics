@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Aspire Day//Aspire Day London 2027//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:aspire-day-london-2027@ievangelist.github.io
+DTSTAMP:20261214T000000Z
+DTSTART:20270129T083000Z
+DTEND:20270129T173000Z
+SUMMARY:Aspire Day London 2027
+LOCATION:The Building Centre\, 26 Store St\, London WC1E 7BT\, United Kingdom
+DESCRIPTION:A free\, one-day conference all about Aspire.\nhttps://ievangelist.github.io/aspire-day/london/
+URL:https://ievangelist.github.io/aspire-day/london/
+STATUS:CONFIRMED
+TRANSP:OPAQUE
+END:VEVENT
+END:VCALENDAR

@@ -1,22 +1,69 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/aspire-logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#120a2a" />
-    <title>Aspire Day London | 29 January 2027</title>
-    <meta name="description" content="Aspire Day London: a free, one-day, in-person conference all about Aspire. Friday, 29 January 2027 at The Building Centre." />
-    <meta property="og:title" content="Aspire Day London" />
-    <meta property="og:description" content="A free, one-day conference all about Aspire. Friday, 29 January 2027, London." />
+    <link rel="icon" type="image/svg+xml" href="/aspire-logo.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0b0718" />
+    <script>
+      (function () {
+        var t = null
+        try { t = localStorage.getItem('theme') } catch (e) {}
+        if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+        if (t === 'dark') document.documentElement.classList.add('dark')
+      })()
+    </script>
+    <title>Aspire Day London 2027 | Free Aspire conference, 29 January</title>
+    <meta name="description" content="Aspire Day London is a free, one-day, in-person conference all about Aspire. Friday 29 January 2027 at The Building Centre, London." />
+    <link rel="canonical" href="https://ievangelist.github.io/aspire-day/london/" />
+    <meta property="og:site_name" content="Aspire Day" />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ievangelist.github.io/aspire-day/london/" />
+    <meta property="og:title" content="Aspire Day London 2027" />
+    <meta property="og:description" content="A free, one-day conference all about Aspire. Friday 29 January 2027, The Building Centre, London." />
     <meta property="og:image" content="https://ievangelist.github.io/aspire-day/events/london/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Aspire Day London 2027 badge over the London skyline at night" />
+    <meta property="og:locale" content="en_GB" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@aspiredotdev" />
+    <meta name="twitter:title" content="Aspire Day London 2027" />
+    <meta name="twitter:description" content="A free, one-day conference all about Aspire. Friday 29 January 2027, London." />
+    <meta name="twitter:image" content="https://ievangelist.github.io/aspire-day/events/london/og.jpg" />
+    <meta name="twitter:image:alt" content="Aspire Day London 2027 badge over the London skyline at night" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Event",
+        "name": "Aspire Day London 2027",
+        "description": "A free, one-day, in-person conference all about Aspire.",
+        "startDate": "2027-01-29T08:30:00+00:00",
+        "endDate": "2027-01-29T17:30:00+00:00",
+        "eventStatus": "https://schema.org/EventScheduled",
+        "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+        "isAccessibleForFree": true,
+        "image": ["https://ievangelist.github.io/aspire-day/events/london/og.jpg"],
+        "url": "https://ievangelist.github.io/aspire-day/london/",
+        "location": {
+          "@type": "Place",
+          "name": "The Building Centre",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "26 Store St",
+            "addressLocality": "London",
+            "postalCode": "WC1E 7BT",
+            "addressCountry": "GB"
+          }
+        },
+        "organizer": { "@type": "Organization", "name": "Aspire Day", "url": "https://ievangelist.github.io/aspire-day/" },
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP", "availability": "https://schema.org/PreOrder", "url": "https://ievangelist.github.io/aspire-day/london/" }
+      }
+    </script>
   </head>
-  <body class="bg-[#0b0718]">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-
-

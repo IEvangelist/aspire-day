@@ -19,11 +19,14 @@ export type EventInfo = {
   slug: string
   city: string
   title: string
+  date: string
   dateLabel: string
   shortDate: string
   status: 'upcoming' | 'past'
   /** Paths under public/, e.g. events/london/badge.webp */
-  art: { badge: string; backdrop: string }
+  art: { badge: string; backdrop: string; community: string }
+  /** UTC start/end and a static .ics under public/. */
+  calendar: { start: string; end: string; ics: string }
   colocated?: { name: string; url: string }
   links: {
     tickets?: string
@@ -41,10 +44,12 @@ export const events: EventInfo[] = [
     slug: 'london',
     city: 'London',
     title: 'Aspire Day London',
+    date: '2027-01-29T09:00:00Z',
     dateLabel: 'Friday, 29 January 2027',
     shortDate: '29 January 2027',
     status: 'upcoming',
-    art: { badge: 'events/london/badge.webp', backdrop: 'events/london/backdrop.webp' },
+    art: { badge: 'events/london/badge.webp', backdrop: 'events/london/backdrop.webp', community: 'events/london/community.webp' },
+    calendar: { start: '2027-01-29T08:30:00Z', end: '2027-01-29T17:30:00Z', ics: 'events/london/aspire-day-london-2027.ics' },
     colocated: { name: 'MAUI Day London', url: 'https://mauiday.net/london/' },
     links: {},
     venue: {
@@ -72,4 +77,6 @@ export const events: EventInfo[] = [
 
 export const nextEvent = events.find((e) => e.status === 'upcoming')
 export const findEvent = (slug: string) => events.find((e) => e.slug === slug)
+
+
 
