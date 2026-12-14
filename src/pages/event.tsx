@@ -24,7 +24,7 @@ function Section({ id, eyebrow, title, children }: { id: string; eyebrow: string
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 pb-20">
       <p className="text-sm font-medium tracking-widest text-violet-200 uppercase">{eyebrow}</p>
-      <h2 id={`${id}-title`} className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+      <h2 id={`${id}-title`} className="font-display mt-2 text-3xl font-extrabold tracking-tight uppercase sm:text-4xl">
         {title}
       </h2>
       {children}
@@ -40,43 +40,62 @@ export function EventPage({ slug: fixedSlug }: { slug?: string }) {
   const opensSoon = !event.links.tickets || !event.links.cfp
   const { venue } = event
 
+  const base = import.meta.env.BASE_URL
+
   return (
-    <div className="mx-auto max-w-6xl px-5">
-      <section className="py-16 sm:py-24">
-        <div className="flex flex-wrap items-center gap-3">
-          <GlassBadge dotColor="#22c55e">Free</GlassBadge>
+    <>
+      <section className="relative isolate overflow-hidden pt-24 pb-36 sm:pt-28 sm:pb-44">
+        <img src={`${base}${event.art.backdrop}`} alt="" className="absolute inset-0 -z-20 size-full object-cover object-bottom" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0b0718]/80 via-[#0b0718]/55 to-[#0b0718]" />
+        <div aria-hidden className="hero-grid absolute inset-0 -z-10" />
+        <div className="mx-auto flex max-w-4xl flex-col items-center px-5 text-center">
+          <img
+            src={`${base}${event.art.badge}`}
+            alt={`${event.title} ${event.shortDate.slice(-4)} badge`}
+            width={240}
+            height={240}
+            className="size-44 drop-shadow-[0_20px_50px_rgba(124,58,237,0.55)] sm:size-60"
+          />
           {event === nextEvent && (
-            <p className="text-sm text-white/80">
+            <p className="mt-8 inline-flex items-center gap-3 rounded-full border border-violet-300/30 bg-violet-950/50 px-5 py-2 text-xs font-semibold tracking-[0.2em] text-violet-100 uppercase backdrop-blur sm:text-sm">
+              <span className="relative flex size-2.5">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-fuchsia-400 opacity-75" />
+                <span className="relative inline-flex size-2.5 rounded-full bg-fuchsia-500" />
+              </span>
               Next event: {event.shortDate} in {event.city}
             </p>
           )}
+          <h1 className="font-display mt-6 text-4xl leading-[1.05] font-extrabold tracking-tight uppercase sm:text-6xl">
+            The conference all about Aspire
+          </h1>
+          <p className="mt-6 max-w-2xl text-lg text-white/85 sm:text-xl">
+            {event.title} is a free, one-day, in-person event. A full day of sessions on building, running and shipping distributed
+            apps, the hallway track with the people who build Aspire, and a closing panel that never gets recorded.
+          </p>
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+            <Cta href={event.links.tickets} label="Get a ticket" primary />
+            <Cta href={event.links.cfp} label="Submit a talk" />
+          </div>
+          {opensSoon && <p className="mt-4 text-sm text-white/65">Tickets and the call for speakers open soon.</p>}
         </div>
-        <h1 className="mt-6 max-w-4xl text-5xl font-semibold tracking-tight sm:text-7xl">{event.title}</h1>
-        <p className="mt-4 text-xl text-white/85">{event.dateLabel}</p>
-        <p className="mt-6 max-w-2xl text-lg text-white/80">
-          A free, one-day, in-person conference all about Aspire. Speakers from around the world, a full day of sessions on building,
-          running and shipping distributed apps, and a closing panel that never gets recorded.
-        </p>
-        <div className="mt-10 flex flex-wrap items-center gap-3">
-          <Cta href={event.links.tickets} label="Get a ticket" primary />
-          <Cta href={event.links.cfp} label="Submit a talk" />
-        </div>
-        {opensSoon && <p className="mt-4 text-sm text-white/60">Tickets and the call for speakers open soon.</p>}
       </section>
 
-      <section aria-label="Event details" className="grid gap-5 pb-20 sm:grid-cols-3">
+      <div className="mx-auto max-w-6xl px-5">
+      <section aria-label="Event details" className="relative -mt-20 grid gap-5 pb-20 sm:grid-cols-3">
         {[
           { label: 'When', value: event.dateLabel },
           { label: 'Where', value: `${venue.name}, ${event.city}` },
           { label: 'Cost', value: 'Free' },
         ].map((d) => (
           <GlassCard key={d.label} className="p-6">
-            <p className="text-sm text-white/70">{d.label}</p>
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-white/70">{d.label}</p>
+              {d.label === 'Cost' && <GlassBadge dotColor="#22c55e">Free</GlassBadge>}
+            </div>
             <p className="mt-1 text-lg font-semibold">{d.value}</p>
           </GlassCard>
         ))}
       </section>
-
       <Section id="about" eyebrow="About the event" title="A full day dedicated to Aspire">
         <div className="mt-4 grid gap-6 text-lg text-white/80 lg:grid-cols-2">
           <p>
@@ -167,7 +186,8 @@ export function EventPage({ slug: fixedSlug }: { slug?: string }) {
           <Cta href={event.links.sponsor} label="Interested in sponsoring?" primary />
         </div>
       </Section>
-    </div>
+      </div>
+    </>
   )
 }
 

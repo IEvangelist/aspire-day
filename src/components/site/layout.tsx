@@ -23,10 +23,10 @@ const sections = [
 export function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="relative min-h-dvh text-white" style={{ background: backdrop, backgroundAttachment: 'fixed' }}>
-      <header className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
+      <header className="absolute inset-x-0 top-0 z-20 mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
         <Link to="/" className="flex items-center gap-3 font-semibold tracking-tight">
           <img src={`${import.meta.env.BASE_URL}aspire-logo.svg`} alt="" className="size-8" />
-          <span>Aspire Day</span>
+          <span className="font-display text-lg font-extrabold tracking-tight uppercase">Aspire Day</span>
         </Link>
         <nav aria-label="Sections" className="hidden items-center gap-6 text-sm text-white/80 md:flex">
           {sections.map((s) => (
@@ -58,3 +58,4 @@ export function Layout({ children }: { children: ReactNode }) {
     </div>
   )
 }
+

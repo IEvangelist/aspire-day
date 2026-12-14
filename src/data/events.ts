@@ -22,6 +22,8 @@ export type EventInfo = {
   dateLabel: string
   shortDate: string
   status: 'upcoming' | 'past'
+  /** Paths under public/, e.g. events/london/badge.webp */
+  art: { badge: string; backdrop: string }
   colocated?: { name: string; url: string }
   links: {
     tickets?: string
@@ -42,6 +44,7 @@ export const events: EventInfo[] = [
     dateLabel: 'Friday, 29 January 2027',
     shortDate: '29 January 2027',
     status: 'upcoming',
+    art: { badge: 'events/london/badge.webp', backdrop: 'events/london/backdrop.webp' },
     colocated: { name: 'MAUI Day London', url: 'https://mauiday.net/london/' },
     links: {},
     venue: {
@@ -69,3 +72,4 @@ export const events: EventInfo[] = [
 
 export const nextEvent = events.find((e) => e.status === 'upcoming')
 export const findEvent = (slug: string) => events.find((e) => e.slug === slug)
+
