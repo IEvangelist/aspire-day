@@ -1,4 +1,5 @@
 import {
+  AiBrain01Icon,
   Analytics01Icon,
   BlueskyIcon,
   Building03Icon,
@@ -13,7 +14,7 @@ import {
   Link01Icon,
   Linkedin01Icon,
   Location01Icon,
-  Megaphone01Icon,
+  Message01Icon,
   Mic01Icon,
   Navigation03Icon,
   NewTwitterIcon,
@@ -30,9 +31,10 @@ import {
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
 import { useEffect, useState, type ReactNode } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 import { Link, Navigate, useParams } from 'react-router'
 
-import { GlassBadge, GlassButtonGroup, GlassButtonGroupItem, GlassCard, GlassTabs } from '@/components/liquid-glass'
+import { GlassButtonGroup, GlassButtonGroupItem, GlassCard, GlassTabs } from '@/components/liquid-glass'
 import { GlassAccordion, GlassAccordionContent, GlassAccordionItem, GlassAccordionTrigger } from '@/components/liquid-glass/glass-accordion'
 import { GlassCounter } from '@/components/liquid-glass/glass-counter'
 import {
@@ -46,6 +48,7 @@ import {
 } from '@/components/liquid-glass/glass-dialog'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuTrigger } from '@/components/liquid-glass/glass-menu'
 import { toast } from '@/components/liquid-glass/glass-toast'
+import { Backdrop } from '@/components/site/backdrop'
 import { Cta } from '@/components/site/cta'
 import { IconChip, type IconTone } from '@/components/site/icon-chip'
 import { Reveal } from '@/components/site/reveal'
@@ -59,22 +62,74 @@ const soon = {
   cfp: { title: 'Call for speakers opens soon', description: 'Check back shortly to submit your talk.' },
 }
 
-function Heading({ id, children, eyebrow, className = '' }: { id: string; children: ReactNode; eyebrow?: string; className?: string }) {
+function Heading({ id, children, className = '' }: { id: string; children: ReactNode; className?: string }) {
   return (
     <div className={className}>
-      {eyebrow && <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">{eyebrow}</p>}
-      <h2 id={`${id}-title`} className="font-display mt-2 text-3xl leading-tight font-extrabold tracking-tight text-fg uppercase sm:text-5xl">
+      <h2 id={`${id}-title`} className="font-display text-3xl leading-[1.04] font-extrabold tracking-tight text-fg uppercase sm:text-5xl">
         {children}
       </h2>
     </div>
   )
 }
 
-/** Whole days until the event, counted on the client so the build date never freezes it. */
-function useDaysToGo(date: string) {
-  const [days, setDays] = useState<number | null>(null)
-  useEffect(() => setDays(Math.max(0, Math.ceil((new Date(date).getTime() - Date.now()) / 86_400_000))), [date])
-  return days
+/** Time left until doors open, ticking each second; null until mounted so a prerendered page never freezes it. */
+function useCountdown(start: string) {
+  const [left, setLeft] = useState<number | null>(null)
+  useEffect(() => {
+    // Dev only: ?countdown=5 counts down from 5 seconds to preview the end state.
+    const fake = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('countdown')) : NaN
+    const target = fake > 0 ? Date.now() + fake * 1000 : new Date(start).getTime()
+    const tick = () => setLeft(Math.max(0, target - Date.now()))
+    tick()
+    const id = setInterval(tick, 1000)
+    return () => clearInterval(id)
+  }, [start])
+  if (left === null) return null
+  const s = Math.floor(left / 1000)
+  return { total: left, days: Math.floor(s / 86_400), hours: Math.floor((s % 86_400) / 3_600), minutes: Math.floor((s % 3_600) / 60), seconds: s % 60 }
+}
+
+function Countdown({ start, venue }: { start: string; venue: string }) {
+  const t = useCountdown(start)
+  const reduce = useReducedMotion()
+  if (t && t.total === 0) {
+    return (
+      <motion.div initial={reduce ? false : { opacity: 0, y: 12, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}>
+        <p className="flex items-center gap-3 font-display text-4xl font-extrabold tracking-tight uppercase sm:text-5xl">
+          <span className="relative flex size-3">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
+            <span className="relative inline-flex size-3 rounded-full bg-emerald-400" />
+          </span>
+          Doors are open
+        </p>
+        <p className="mt-3 text-fg/70">Come find us at {venue}.</p>
+      </motion.div>
+    )
+  }
+  const units = [
+    { label: 'Days', value: t?.days, pad: 2 },
+    { label: 'Hours', value: t?.hours, pad: 2 },
+    { label: 'Mins', value: t?.minutes, pad: 2 },
+    { label: 'Secs', value: t?.seconds, pad: 2 },
+  ]
+  return (
+    <div>
+      <p className="sr-only">{t ? `${t.days} days to go` : 'Counting down to the day'}</p>
+      <div aria-hidden className="flex items-start">
+        {units.map((u, i) => (
+          <div key={u.label} className="flex items-start">
+            {i > 0 && <span className="font-display px-1.5 text-3xl leading-none font-extrabold text-accent/50 sm:px-3 sm:text-5xl">:</span>}
+            <div className="flex flex-col items-center">
+              <span className="font-display text-4xl leading-none font-extrabold tabular-nums sm:text-6xl">
+                {u.value === undefined ? '00' : <GlassCounter value={u.value} follow locales="en-GB" format={{ minimumIntegerDigits: u.pad }} />}
+              </span>
+              <span className="mt-2.5 text-[11px] font-semibold tracking-[0.14em] text-fg/55 uppercase sm:text-xs">{u.label}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
 }
 
 const pageUrl = () => window.location.href.split('#')[0]
@@ -137,9 +192,10 @@ function AddToCalendar({ event }: { event: EventInfo }) {
 
 function Hero({ event }: { event: EventInfo }) {
   return (
-    <section className="dark relative isolate flex min-h-[100dvh] items-center overflow-hidden bg-[#0b0718] pt-20 pb-40 text-fg">
+    <section className="dark relative isolate flex min-h-[100dvh] items-center overflow-hidden bg-[#0b0718] pt-20 pb-64 md:pb-[28rem] text-fg">
       <img src={`${base}${event.art.backdrop}`} alt="" className="absolute inset-0 -z-20 size-full object-cover object-bottom" fetchPriority="high" />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0b0718]/85 via-[#0b0718]/45 via-70% to-[#0b0718] [html:not(.dark)_&]:to-[#f5f3fb]" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0b0718]/85 via-[#0b0718]/35 via-75% to-[#0b0718]/60" />
+      <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-gradient-to-b from-transparent to-[#0b0718] [html:not(.dark)_&]:to-[#f5f3fb]" />
       <div className="mx-auto flex max-w-4xl flex-col items-center px-5 text-center">
         <Reveal>
           <img
@@ -161,7 +217,7 @@ function Hero({ event }: { event: EventInfo }) {
           <h1 className="font-display mt-6 text-4xl leading-[1.05] font-extrabold tracking-tight uppercase sm:text-6xl">The conference all about Aspire</h1>
         </Reveal>
         <Reveal delay={0.2}>
-          <p className="mx-auto mt-6 max-w-xl text-lg text-white/85 sm:text-xl">A free, one-day conference. Real talks, real apps, and the people who build Aspire.</p>
+          <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-white/85 sm:text-xl sm:leading-relaxed">A free, one-day conference. Real talks, real apps, and the people who build Aspire.</p>
         </Reveal>
         <Reveal delay={0.25}>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
@@ -174,15 +230,14 @@ function Hero({ event }: { event: EventInfo }) {
   )
 }
 
-const perks = [
-  { word: 'Free', dot: '#22c55e' },
-  { word: 'Demos', dot: '#2fc6d6' },
-  { word: 'Panel', dot: '#e14fd8' },
-  { word: 'Q&A', dot: '#ffb547' },
+const perks: { icon: IconSvgElement; tone: IconTone; label: string }[] = [
+  { icon: Ticket01Icon, tone: 'amber', label: 'Free' },
+  { icon: SourceCodeIcon, tone: 'teal', label: 'Demos' },
+  { icon: UserGroupIcon, tone: 'magenta', label: 'Panel' },
+  { icon: Message01Icon, tone: 'violet', label: 'Q&A' },
 ]
 
 function Glance({ event }: { event: EventInfo }) {
-  const days = useDaysToGo(event.date)
   const share = (to: 'x' | 'bluesky' | 'linkedin') => {
     const url = encodeURIComponent(pageUrl())
     const text = encodeURIComponent(`${event.title}: a free conference all about Aspire, ${event.shortDate}.`)
@@ -194,18 +249,18 @@ function Glance({ event }: { event: EventInfo }) {
     window.open(target, '_blank', 'noopener,noreferrer')
   }
   return (
-    <section aria-label="At a glance" className="relative z-10 mx-auto -mt-32 max-w-6xl px-5">
+    <section aria-label="At a glance" className="relative z-10 mx-auto -mt-56 max-w-6xl px-5 md:-mt-[24rem]">
       <div className="grid gap-5 md:grid-cols-[1.4fr_1fr]">
         <Reveal>
           <GlassCard className="flex h-full flex-col justify-between gap-6 p-7">
-            <div className="flex items-center gap-3 text-fg/75">
-              <IconChip icon={Calendar03Icon} tone="violet" size="sm" />
-              <span>{event.dateLabel}</span>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3 text-fg/75">
+                <IconChip icon={Calendar03Icon} tone="violet" size="sm" />
+                <span>{event.dateLabel}</span>
+              </div>
+              <span className="text-sm text-fg/60">Doors open 08:30</span>
             </div>
-            <p className="font-display text-6xl leading-none font-extrabold tabular-nums sm:text-7xl">
-              {days === null ? '\u00a0' : <GlassCounter value={days} locales="en-GB" />}
-              <span className="ml-3 align-middle text-xl font-bold tracking-tight text-fg/70 uppercase sm:text-2xl">days to go</span>
-            </p>
+            <Countdown start={event.calendar.start} venue={event.venue.name} />
           </GlassCard>
         </Reveal>
         <Reveal delay={0.1}>
@@ -218,10 +273,11 @@ function Glance({ event }: { event: EventInfo }) {
               <p className="text-2xl font-semibold">{event.venue.name}</p>
               <p className="mt-1 text-fg/70">{event.venue.address.slice(0, 2).join(', ')}</p>
             </div>
-            <ul aria-label="What to expect" className="flex flex-wrap gap-2">
+            <ul aria-label="What to expect" className="flex flex-wrap gap-1.5">
               {perks.map((p) => (
-                <li key={p.word}>
-                  <GlassBadge dotColor={p.dot}>{p.word}</GlassBadge>
+                <li key={p.label} className="flex items-center gap-1.5 rounded-full border border-fg/12 bg-fg/[0.06] py-1 pr-3 pl-1 text-[13px] font-medium">
+                  <IconChip icon={p.icon} tone={p.tone} size="sm" round />
+                  {p.label}
                 </li>
               ))}
             </ul>
@@ -258,11 +314,12 @@ const highlights: { icon: IconSvgElement; tone: IconTone; title: string; text: s
 
 function About({ event }: { event: EventInfo }) {
   return (
-    <section id="about" aria-labelledby="about-title" className="mx-auto grid max-w-6xl scroll-mt-24 items-center gap-12 px-5 py-28 lg:grid-cols-[1.1fr_1fr]">
+    <section id="about" aria-labelledby="about-title" className="relative isolate mx-auto grid max-w-6xl scroll-mt-24 items-center gap-12 px-5 py-28 lg:grid-cols-[1.1fr_1fr]">
+      <Backdrop kind="brand" />
       <Reveal>
         <img
           src={`${base}${event.art.community}`}
-          alt="Illustration of a diverse audience, including wheelchair users, watching a talk at a community conference in London"
+          alt="Illustration of a speaker presenting Aspire AppHost code and the Aspire dashboard resource graph to a diverse audience in London"
           width={1200}
           height={800}
           loading="lazy"
@@ -306,9 +363,11 @@ const topics: { icon: IconSvgElement; tone: IconTone; label: string }[] = [
   { icon: Analytics01Icon, tone: 'magenta', label: 'Observability' },
   { icon: TestTube01Icon, tone: 'amber', label: 'Testing' },
   { icon: CloudUploadIcon, tone: 'violet', label: 'Deployment' },
+  { icon: AiBrain01Icon, tone: 'teal', label: 'Agentic' },
 ]
 
 function Speak({ event }: { event: EventInfo }) {
+  const open = event.agenda.filter((s) => s.title === 'Session slot open')
   return (
     <section id="speak" aria-labelledby="speak-title" className="dark relative isolate scroll-mt-24 overflow-hidden bg-[#0b0718] py-28 text-fg">
       <div
@@ -316,39 +375,49 @@ function Speak({ event }: { event: EventInfo }) {
         className="absolute inset-0 -z-10"
         style={{
           background:
-            'radial-gradient(50rem 30rem at 15% 30%, #3b1fa8 0%, transparent 65%), radial-gradient(40rem 28rem at 85% 70%, #8a1f9e 0%, transparent 65%), radial-gradient(30rem 20rem at 60% 10%, #0d5f78 0%, transparent 70%)',
+            'radial-gradient(46rem 30rem at 8% 20%, rgba(81,43,212,0.55) 0%, transparent 65%), radial-gradient(40rem 30rem at 95% 85%, rgba(138,31,158,0.45) 0%, transparent 65%), radial-gradient(28rem 18rem at 55% 0%, rgba(13,95,120,0.35) 0%, transparent 70%)',
         }}
       />
-      <div aria-hidden className="grain absolute inset-0 -z-10 opacity-25" />
-      <div className="mx-auto grid max-w-6xl gap-5 px-5 lg:grid-cols-[1.5fr_1fr]">
+      <div aria-hidden className="grain absolute inset-0 -z-10 opacity-20" />
+      <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 lg:grid-cols-[1.05fr_1fr] lg:gap-20">
         <Reveal>
-          <GlassCard material="tinted" className="flex h-full flex-col gap-6 bg-[#120a2c]/60 p-8 sm:p-10">
-            <Heading id="speak" eyebrow="Call for speakers">
-              Share what you built
-            </Heading>
-            <p className="max-w-[55ch] text-lg leading-relaxed text-fg/85">
-              First-time speakers welcome. Tell us how you use Aspire, from your first AppHost to production.
-            </p>
-            <ul aria-label="Topics we would love to hear about" className="flex flex-wrap gap-2">
-              {topics.map((t) => (
-                <li key={t.label} className="flex items-center gap-2.5 rounded-full border border-white/12 bg-white/[0.06] py-1.5 pr-4 pl-1.5 text-sm font-medium">
-                  <IconChip icon={t.icon} tone={t.tone} size="sm" round />
-                  {t.label}
-                </li>
-              ))}
-            </ul>
-            <div>
-              <Cta href={event.links.cfp} label="Submit a talk" primary soon={soon.cfp} />
-            </div>
-          </GlassCard>
+          <Heading id="speak">Share what you built</Heading>
+          <p className="mt-6 max-w-[48ch] text-lg leading-relaxed text-fg/85">
+            First-time speakers welcome. Tell us how you use Aspire, from your first AppHost to production.
+          </p>
+          <ul aria-label="Topics we would love to hear about" className="mt-8 grid max-w-md gap-3 sm:grid-cols-2">
+            {topics.map((t) => (
+              <li key={t.label} className="flex items-center gap-3 text-fg/90">
+                <IconChip icon={t.icon} tone={t.tone} size="sm" />
+                <span className="font-medium">{t.label}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-10">
+            <Cta href={event.links.cfp} label="Submit a talk" primary soon={soon.cfp} />
+          </div>
         </Reveal>
         <Reveal delay={0.1}>
-          <GlassCard material="tinted" className="flex h-full flex-col justify-between gap-6 bg-[#120a2c]/60 p-8">
-            <IconChip icon={Megaphone01Icon} tone="magenta" size="lg" />
-            <div>
-              <h3 className="font-display text-2xl font-extrabold uppercase">Speakers</h3>
-              <p className="mt-3 text-fg/80">The lineup is announced once the call for speakers closes. Your name could be here.</p>
+          <GlassCard material="tinted" className="bg-[#120a2c]/60 p-6 sm:p-8">
+            <div className="flex items-center justify-between gap-4">
+              <h3 className="font-display text-xl font-extrabold tracking-tight uppercase">The lineup</h3>
+              <span className="rounded-full bg-violet-500/20 px-3 py-1 text-sm font-semibold text-violet-200">{open.length} slots open</span>
             </div>
+            <ol className="mt-6 grid gap-2.5">
+              {open.map((s, i) => (
+                <li key={s.time} className="flex items-center gap-4 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] px-4 py-3">
+                  <span className="w-12 shrink-0 text-sm font-semibold text-violet-200 tabular-nums">{s.time}</span>
+                  <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full border border-dashed border-white/25 text-white/50">
+                    <HugeiconsIcon icon={Mic01Icon} className="size-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-semibold">Your talk here</p>
+                    <p className="truncate text-sm text-fg/60">Suggested: {topics[i % topics.length].label}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-5 text-sm text-fg/60">Speakers are announced once the call for speakers closes.</p>
           </GlassCard>
         </Reveal>
       </div>
@@ -369,7 +438,7 @@ function Agenda({ event }: { event: EventInfo }) {
   const [half, setHalf] = useState<'morning' | 'afternoon'>('morning')
   const slots = event.agenda.filter((s) => (half === 'morning' ? s.time < '12:30' : s.time >= '12:30'))
   return (
-    <section id="agenda" aria-labelledby="agenda-title" className="mx-auto max-w-4xl scroll-mt-24 px-5 py-28">
+    <section id="agenda" aria-labelledby="agenda-title" className="relative isolate mx-auto max-w-4xl scroll-mt-24 px-5 py-28">
       <Reveal className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <Heading id="agenda">The day</Heading>
@@ -386,7 +455,8 @@ function Agenda({ event }: { event: EventInfo }) {
           ]}
         />
       </Reveal>
-      <ol className="mt-10 grid gap-3">
+      <ol className="relative mt-10 grid gap-3">
+        <span aria-hidden className="absolute top-8 bottom-8 left-[103px] w-0.5 rounded-full bg-gradient-to-b from-violet-500/70 via-teal-400/60 to-amber-400/70 sm:left-[115px]" />
         {slots.map((s, i) => {
           const look = slotLook(s)
           return (
@@ -396,7 +466,7 @@ function Agenda({ event }: { event: EventInfo }) {
                   s.kind === 'break' ? '' : s.kind === 'panel' ? 'border border-accent/30 bg-accent/10' : 'border border-fg/10 bg-fg/[0.03]'
                 }`}
               >
-                <span className="w-14 shrink-0 font-mono text-accent tabular-nums">{s.time}</span>
+                <span className="w-14 shrink-0 font-semibold text-accent tabular-nums">{s.time}</span>
                 <IconChip icon={look.icon} tone={look.tone} size="sm" />
                 <div>
                   <p className={s.kind === 'break' ? 'text-fg/65' : 'text-lg font-semibold text-fg'}>{s.title}</p>
@@ -421,9 +491,10 @@ function Venue({ event }: { event: EventInfo }) {
     { icon: Car01Icon, tone: 'amber', label: 'Parking', value: venue.parking },
   ]
   return (
-    <section id="venue" aria-labelledby="venue-title" className="mx-auto grid max-w-6xl scroll-mt-24 gap-10 px-5 py-28 lg:grid-cols-[2fr_3fr] lg:items-center">
+    <section id="venue" aria-labelledby="venue-title" className="relative isolate mx-auto grid max-w-6xl scroll-mt-24 gap-10 px-5 py-28 lg:grid-cols-[2fr_3fr] lg:items-center">
+      <Backdrop kind="london" />
       <Reveal>
-        <Heading id="venue" eyebrow="Where we are">
+        <Heading id="venue">
           The venue
         </Heading>
         <div className="mt-8 flex items-start gap-4">
@@ -484,7 +555,7 @@ function Venue({ event }: { event: EventInfo }) {
 function Sponsors() {
   return (
     <section id="sponsors" aria-labelledby="sponsors-title" className="relative isolate scroll-mt-24 overflow-hidden py-28">
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(45rem_25rem_at_50%_100%,rgba(81,43,212,0.35),transparent_70%)]" />
+      <Backdrop kind="warm" />
       <Reveal className="mx-auto flex max-w-3xl flex-col items-center px-5 text-center">
         <div className="flex gap-3">
           <IconChip icon={Restaurant01Icon} tone="amber" size="lg" />
@@ -516,6 +587,14 @@ function Sponsors() {
             </GlassDialogContent>
           </GlassDialog>
         </div>
+        <ul aria-label="Sponsor spots" className="mt-14 grid w-full max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
+          {['Lunch', 'Coffee', 'Swag', 'Community'].map((spot) => (
+            <li key={spot} className="flex h-20 flex-col items-center justify-center rounded-2xl border border-dashed border-fg/20 bg-fg/[0.03] text-sm">
+              <span className="font-semibold text-fg/75">Your logo</span>
+              <span className="text-xs text-fg/50">{spot} sponsor</span>
+            </li>
+          ))}
+        </ul>
       </Reveal>
     </section>
   )
@@ -523,7 +602,7 @@ function Sponsors() {
 
 const faqs = [
   { value: 'cost', q: 'How much does it cost?', a: 'Nothing. Aspire Day is free to attend, thanks to our sponsors.' },
-  { value: 'who', q: 'Who is it for?', a: 'Anyone building with .NET and Aspire, from your first AppHost to running it in production.' },
+  { value: 'who', q: 'Who is it for?', a: "Anyone building distributed apps. Aspire's code-first AppHost, in C# or TypeScript, models and runs your services in Python, JavaScript, Go, Java, .NET and containers, then observes and deploys them. Bring your stack." },
   { value: 'maui', q: 'How does this relate to MAUI Day?', a: 'MAUI Day London runs at the same venue on the same day. They are separate events with separate tickets.' },
   { value: 'record', q: 'Will sessions be recorded?', a: 'Plans for recordings will be shared closer to the day. The closing panel is never recorded.' },
   { value: 'access', q: 'Is the venue accessible?', a: 'Accessibility details for the venue will be shared here. Let the organizers know what you need and we will help.' },
@@ -532,6 +611,7 @@ const faqs = [
 function Faq() {
   return (
     <section id="faq" aria-labelledby="faq-title" className="relative isolate mx-auto grid max-w-6xl scroll-mt-24 gap-10 px-5 py-28 lg:grid-cols-[1fr_1.4fr]">
+      <Backdrop kind="calm" />
       <Reveal>
         <Heading id="faq">Questions</Heading>
         <p className="mt-4 max-w-[40ch] text-fg/70">
@@ -573,6 +653,23 @@ export function EventPage({ slug: fixedSlug }: { slug?: string }) {
     </>
   )
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

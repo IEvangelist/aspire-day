@@ -162,15 +162,15 @@ function Footer() {
           {columns.map((col) => (
             <div key={col.title}>
               <p className="text-sm font-semibold text-fg">{col.title}</p>
-              <ul className="mt-4 grid gap-3 text-fg/70">
+              <ul className="mt-3 grid gap-1 text-fg/70">
                 {col.links.map((l) => (
                   <li key={l.label}>
                     {'to' in l ? (
-                      <Link to={l.to} className="hover:text-fg">
+                      <Link to={l.to} className="inline-block py-1.5 hover:text-fg">
                         {l.label}
                       </Link>
                     ) : (
-                      <a href={l.href} target="_blank" rel="noopener noreferrer" className="hover:text-fg">
+                      <a href={l.href} target="_blank" rel="noopener noreferrer" className="inline-block py-1.5 hover:text-fg">
                         {l.label}
                       </a>
                     )}
@@ -210,9 +210,11 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="relative min-h-dvh bg-ink text-fg">
       <Header />
-      <main>{children}</main>
+      <main className="overflow-x-clip">{children}</main>
       <Footer />
       <GlassToaster title="Aspire Day" />
     </div>
   )
 }
+
+

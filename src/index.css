@@ -49,3 +49,12 @@ html {
   pointer-events: none;
 }
 
+
+/* Typography: balanced display wraps, no orphans in prose. */
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p, li, dd {
+  text-wrap: pretty;
+}

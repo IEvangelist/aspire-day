@@ -1,6 +1,6 @@
 # Aspire Day
 
-> Free, community-run, one-day conferences all about Aspire, the open-source stack for building, running and deploying distributed apps.
+> Free, community-run, one-day conferences all about Aspire, the code-first, agent-ready way to model, run, observe and deploy distributed apps in any language.
 
 ## Aspire Day London 2027
 
