@@ -15,7 +15,7 @@ type CtaProps = {
 
 export function Cta({ href, label, soon, primary, size = 'lg' }: CtaProps) {
   const look = primary
-    ? { material: 'tinted' as const, className: 'bg-violet-600 text-white', icon: <HugeiconsIcon icon={ArrowRight02Icon} /> }
+    ? { material: 'tinted' as const, className: 'bg-brand-purple text-white', icon: <HugeiconsIcon icon={ArrowRight02Icon} /> }
     : {}
   if (href) {
     return (
@@ -30,3 +30,4 @@ export function Cta({ href, label, soon, primary, size = 'lg' }: CtaProps) {
     </GlassButton>
   )
 }
+

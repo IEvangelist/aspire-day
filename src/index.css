@@ -1,13 +1,25 @@
 @import "tailwindcss";
-@import "@fontsource-variable/geist";
 @import "@fontsource/poppins/700.css";
-@import "@fontsource/poppins/800.css";
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  /* Aspire brand kit: https://aspire.dev/community/brand/ */
+  --color-brand-purple: #512bd4;
+  --color-brand-primary: #7455dd;
+  --color-brand-secondary: #b9aaee;
+  --color-brand-muted: #dcd5f6;
+  --color-brand-black: #1f1e33;
+  --color-brand-sky: #1f8fff;
+  --color-brand-mint: #1ea98c;
+  --color-brand-emerald: #2eb67d;
+  --color-brand-magenta: #b30f87;
+  --color-brand-flamingo: #f65163;
 }
 
 @theme inline {
@@ -17,16 +29,16 @@
 }
 
 :root {
-  --ink: #f5f3fb;
-  --fg: #150c35;
+  --ink: #f6f4fb;
+  --fg: #1f1e33;
   --accent: #512bd4;
   color-scheme: light;
 }
 
 .dark {
-  --ink: #0b0718;
+  --ink: #0f0d1d;
   --fg: #ffffff;
-  --accent: #c4b5fd;
+  --accent: #b9aaee;
   color-scheme: dark;
 }
 
@@ -58,3 +70,4 @@ h1, h2, h3 {
 p, li, dd {
   text-wrap: pretty;
 }
+

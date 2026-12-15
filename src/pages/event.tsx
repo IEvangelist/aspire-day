@@ -65,7 +65,7 @@ const soon = {
 function Heading({ id, children, className = '' }: { id: string; children: ReactNode; className?: string }) {
   return (
     <div className={className}>
-      <h2 id={`${id}-title`} className="font-display text-3xl leading-[1.04] font-extrabold tracking-tight text-fg uppercase sm:text-5xl">
+      <h2 id={`${id}-title`} className="font-display text-3xl leading-[1.04] font-bold tracking-tight text-fg uppercase sm:text-5xl">
         {children}
       </h2>
     </div>
@@ -95,10 +95,10 @@ function Countdown({ start, venue }: { start: string; venue: string }) {
   if (t && t.total === 0) {
     return (
       <motion.div initial={reduce ? false : { opacity: 0, y: 12, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}>
-        <p className="flex items-center gap-3 font-display text-4xl font-extrabold tracking-tight uppercase sm:text-5xl">
+        <p className="flex items-center gap-3 font-display text-4xl font-bold tracking-tight uppercase sm:text-5xl">
           <span className="relative flex size-3">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
-            <span className="relative inline-flex size-3 rounded-full bg-emerald-400" />
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand-emerald opacity-75 motion-reduce:animate-none" />
+            <span className="relative inline-flex size-3 rounded-full bg-brand-emerald" />
           </span>
           Doors are open
         </p>
@@ -118,9 +118,9 @@ function Countdown({ start, venue }: { start: string; venue: string }) {
       <div aria-hidden className="flex items-start">
         {units.map((u, i) => (
           <div key={u.label} className="flex items-start">
-            {i > 0 && <span className="font-display px-1.5 text-3xl leading-none font-extrabold text-accent/50 sm:px-3 sm:text-5xl">:</span>}
+            {i > 0 && <span className="font-display px-1.5 text-3xl leading-none font-bold text-accent/50 sm:px-3 sm:text-5xl">:</span>}
             <div className="flex flex-col items-center">
-              <span className="font-display text-4xl leading-none font-extrabold tabular-nums sm:text-6xl">
+              <span className="font-display text-4xl leading-none font-bold tabular-nums sm:text-6xl">
                 {u.value === undefined ? '00' : <GlassCounter value={u.value} follow locales="en-GB" format={{ minimumIntegerDigits: u.pad }} />}
               </span>
               <span className="mt-2.5 text-[11px] font-semibold tracking-[0.14em] text-fg/55 uppercase sm:text-xs">{u.label}</span>
@@ -170,7 +170,7 @@ function AddToCalendar({ event }: { event: EventInfo }) {
   }
   return (
     <GlassMenu>
-      <GlassButtonGroup aria-label="Add to calendar" size="md" className="bg-violet-600 text-white">
+      <GlassButtonGroup aria-label="Add to calendar" size="md" className="bg-brand-purple text-white">
         <GlassMenuTrigger asChild>
           <GlassButtonGroupItem>
             <HugeiconsIcon icon={CalendarAdd01Icon} />
@@ -192,10 +192,10 @@ function AddToCalendar({ event }: { event: EventInfo }) {
 
 function Hero({ event }: { event: EventInfo }) {
   return (
-    <section className="dark relative isolate flex min-h-[100dvh] items-center overflow-hidden bg-[#0b0718] pt-20 pb-64 md:pb-[28rem] text-fg">
+    <section className="dark relative isolate flex min-h-[100dvh] items-center overflow-hidden bg-[#0f0d1d] pt-20 pb-64 md:pb-[28rem] text-fg">
       <img src={`${base}${event.art.backdrop}`} alt="" className="absolute inset-0 -z-20 size-full object-cover object-bottom" fetchPriority="high" />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0b0718]/85 via-[#0b0718]/35 via-75% to-[#0b0718]/60" />
-      <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-gradient-to-b from-transparent to-[#0b0718] [html:not(.dark)_&]:to-[#f5f3fb]" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0f0d1d]/85 via-[#0f0d1d]/35 via-75% to-[#0f0d1d]/60" />
+      <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-gradient-to-b from-transparent to-[#0f0d1d] [html:not(.dark)_&]:to-[#f6f4fb]" />
       <div className="mx-auto flex max-w-4xl flex-col items-center px-5 text-center">
         <Reveal>
           <img
@@ -207,14 +207,14 @@ function Hero({ event }: { event: EventInfo }) {
           />
         </Reveal>
         <Reveal delay={0.1}>
-          <p className="mt-8 inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/5 px-5 py-2 text-xs font-semibold tracking-[0.2em] text-violet-100 uppercase backdrop-blur sm:text-sm">
+          <p className="mt-8 inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/5 px-5 py-2 text-xs font-semibold tracking-[0.2em] text-brand-muted uppercase backdrop-blur sm:text-sm">
             {event.dateLabel}
             <span aria-hidden className="text-white/40">/</span>
             {event.city}
           </p>
         </Reveal>
         <Reveal delay={0.15}>
-          <h1 className="font-display mt-6 text-4xl leading-[1.05] font-extrabold tracking-tight uppercase sm:text-6xl">The conference all about Aspire</h1>
+          <h1 className="font-display mt-6 text-4xl leading-[1.05] font-bold tracking-tight uppercase sm:text-6xl">The conference all about Aspire</h1>
         </Reveal>
         <Reveal delay={0.2}>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-white/85 sm:text-xl sm:leading-relaxed">A free, one-day conference. Real talks, real apps, and the people who build Aspire.</p>
@@ -231,10 +231,10 @@ function Hero({ event }: { event: EventInfo }) {
 }
 
 const perks: { icon: IconSvgElement; tone: IconTone; label: string }[] = [
-  { icon: Ticket01Icon, tone: 'amber', label: 'Free' },
-  { icon: SourceCodeIcon, tone: 'teal', label: 'Demos' },
+  { icon: Ticket01Icon, tone: 'flamingo', label: 'Free' },
+  { icon: SourceCodeIcon, tone: 'mint', label: 'Demos' },
   { icon: UserGroupIcon, tone: 'magenta', label: 'Panel' },
-  { icon: Message01Icon, tone: 'violet', label: 'Q&A' },
+  { icon: Message01Icon, tone: 'purple', label: 'Q&A' },
 ]
 
 function Glance({ event }: { event: EventInfo }) {
@@ -255,7 +255,7 @@ function Glance({ event }: { event: EventInfo }) {
           <GlassCard className="flex h-full flex-col justify-between gap-6 p-7">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3 text-fg/75">
-                <IconChip icon={Calendar03Icon} tone="violet" size="sm" />
+                <IconChip icon={Calendar03Icon} tone="purple" size="sm" />
                 <span>{event.dateLabel}</span>
               </div>
               <span className="text-sm text-fg/60">Doors open 08:30</span>
@@ -306,10 +306,10 @@ function Glance({ event }: { event: EventInfo }) {
 }
 
 const highlights: { icon: IconSvgElement; tone: IconTone; title: string; text: string }[] = [
-  { icon: Presentation01Icon, tone: 'violet', title: 'Practical sessions', text: 'Talks from people shipping Aspire every day.' },
-  { icon: SourceCodeIcon, tone: 'teal', title: 'Live demos', text: 'Real code, real AppHosts, no slideware.' },
+  { icon: Presentation01Icon, tone: 'purple', title: 'Practical sessions', text: 'Talks from people shipping Aspire every day.' },
+  { icon: SourceCodeIcon, tone: 'sky', title: 'Live demos', text: 'Real code, real AppHosts, no slideware.' },
   { icon: UserGroupIcon, tone: 'magenta', title: 'The hallway track', text: 'Meet the team and the community.' },
-  { icon: Ticket01Icon, tone: 'amber', title: 'Free to attend', text: 'Sponsors keep it free for everyone.' },
+  { icon: Ticket01Icon, tone: 'flamingo', title: 'Free to attend', text: 'Sponsors keep it free for everyone.' },
 ]
 
 function About({ event }: { event: EventInfo }) {
@@ -358,24 +358,24 @@ function About({ event }: { event: EventInfo }) {
 }
 
 const topics: { icon: IconSvgElement; tone: IconTone; label: string }[] = [
-  { icon: Rocket01Icon, tone: 'violet', label: 'Getting started' },
-  { icon: Plug01Icon, tone: 'teal', label: 'Integrations' },
+  { icon: Rocket01Icon, tone: 'purple', label: 'Getting started' },
+  { icon: Plug01Icon, tone: 'sky', label: 'Integrations' },
   { icon: Analytics01Icon, tone: 'magenta', label: 'Observability' },
-  { icon: TestTube01Icon, tone: 'amber', label: 'Testing' },
-  { icon: CloudUploadIcon, tone: 'violet', label: 'Deployment' },
-  { icon: AiBrain01Icon, tone: 'teal', label: 'Agentic' },
+  { icon: TestTube01Icon, tone: 'flamingo', label: 'Testing' },
+  { icon: CloudUploadIcon, tone: 'purple', label: 'Deployment' },
+  { icon: AiBrain01Icon, tone: 'mint', label: 'Agentic' },
 ]
 
 function Speak({ event }: { event: EventInfo }) {
   const open = event.agenda.filter((s) => s.title === 'Session slot open')
   return (
-    <section id="speak" aria-labelledby="speak-title" className="dark relative isolate scroll-mt-24 overflow-hidden bg-[#0b0718] py-28 text-fg">
+    <section id="speak" aria-labelledby="speak-title" className="dark relative isolate scroll-mt-24 overflow-hidden bg-[#0f0d1d] py-28 text-fg">
       <div
         aria-hidden
         className="absolute inset-0 -z-10"
         style={{
           background:
-            'radial-gradient(46rem 30rem at 8% 20%, rgba(81,43,212,0.55) 0%, transparent 65%), radial-gradient(40rem 30rem at 95% 85%, rgba(138,31,158,0.45) 0%, transparent 65%), radial-gradient(28rem 18rem at 55% 0%, rgba(13,95,120,0.35) 0%, transparent 70%)',
+            'radial-gradient(40rem 26rem at 12% 22%, rgba(31,143,255,0.22), transparent 65%), radial-gradient(44rem 30rem at 88% 20%, rgba(116,85,221,0.32), transparent 65%), radial-gradient(40rem 26rem at 55% 105%, rgba(30,169,140,0.2), transparent 70%), linear-gradient(160deg, #171b31 0%, #1d2645 56%, #213051 100%)',
         }}
       />
       <div aria-hidden className="grain absolute inset-0 -z-10 opacity-20" />
@@ -398,15 +398,15 @@ function Speak({ event }: { event: EventInfo }) {
           </div>
         </Reveal>
         <Reveal delay={0.1}>
-          <GlassCard material="tinted" className="bg-[#120a2c]/60 p-6 sm:p-8">
+          <GlassCard material="tinted" className="bg-[#1f1e33]/60 p-6 sm:p-8">
             <div className="flex items-center justify-between gap-4">
-              <h3 className="font-display text-xl font-extrabold tracking-tight uppercase">The lineup</h3>
-              <span className="rounded-full bg-violet-500/20 px-3 py-1 text-sm font-semibold text-violet-200">{open.length} slots open</span>
+              <h3 className="font-display text-xl font-bold tracking-tight uppercase">The lineup</h3>
+              <span className="rounded-full bg-brand-primary/25 px-3 py-1 text-sm font-semibold text-brand-secondary">{open.length} slots open</span>
             </div>
             <ol className="mt-6 grid gap-2.5">
               {open.map((s, i) => (
                 <li key={s.time} className="flex items-center gap-4 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] px-4 py-3">
-                  <span className="w-12 shrink-0 text-sm font-semibold text-violet-200 tabular-nums">{s.time}</span>
+                  <span className="w-12 shrink-0 text-sm font-semibold text-brand-secondary tabular-nums">{s.time}</span>
                   <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full border border-dashed border-white/25 text-white/50">
                     <HugeiconsIcon icon={Mic01Icon} className="size-4" />
                   </span>
@@ -426,12 +426,12 @@ function Speak({ event }: { event: EventInfo }) {
 }
 
 function slotLook(s: Slot): { icon: IconSvgElement; tone: IconTone } {
-  if (s.title.startsWith('Doors')) return { icon: Door01Icon, tone: 'teal' }
-  if (s.title === 'Lunch') return { icon: Restaurant01Icon, tone: 'amber' }
-  if (s.title.startsWith('Coffee')) return { icon: Coffee01Icon, tone: 'amber' }
+  if (s.title.startsWith('Doors')) return { icon: Door01Icon, tone: 'mint' }
+  if (s.title === 'Lunch') return { icon: Restaurant01Icon, tone: 'flamingo' }
+  if (s.title.startsWith('Coffee')) return { icon: Coffee01Icon, tone: 'flamingo' }
   if (s.kind === 'panel') return { icon: UserGroupIcon, tone: 'magenta' }
-  if (s.title.startsWith('Welcome')) return { icon: Presentation01Icon, tone: 'violet' }
-  return { icon: Mic01Icon, tone: 'violet' }
+  if (s.title.startsWith('Welcome')) return { icon: Presentation01Icon, tone: 'purple' }
+  return { icon: Mic01Icon, tone: 'purple' }
 }
 
 function Agenda({ event }: { event: EventInfo }) {
@@ -456,7 +456,7 @@ function Agenda({ event }: { event: EventInfo }) {
         />
       </Reveal>
       <ol className="relative mt-10 grid gap-3">
-        <span aria-hidden className="absolute top-8 bottom-8 left-[103px] w-0.5 rounded-full bg-gradient-to-b from-violet-500/70 via-teal-400/60 to-amber-400/70 sm:left-[115px]" />
+        <span aria-hidden className="absolute top-8 bottom-8 left-[103px] w-0.5 rounded-full bg-gradient-to-b from-brand-primary/80 via-brand-sky/60 to-brand-flamingo/70 sm:left-[115px]" />
         {slots.map((s, i) => {
           const look = slotLook(s)
           return (
@@ -486,9 +486,9 @@ function Venue({ event }: { event: EventInfo }) {
   const { venue } = event
   const query = encodeURIComponent(`${venue.name}, ${venue.address.join(', ')}`)
   const facts: { icon: IconSvgElement; tone: IconTone; label: string; value: string }[] = [
-    { icon: UserMultipleIcon, tone: 'violet', label: 'Capacity', value: venue.capacity },
-    { icon: Train01Icon, tone: 'teal', label: 'Getting there', value: venue.transit },
-    { icon: Car01Icon, tone: 'amber', label: 'Parking', value: venue.parking },
+    { icon: UserMultipleIcon, tone: 'purple', label: 'Capacity', value: venue.capacity },
+    { icon: Train01Icon, tone: 'mint', label: 'Getting there', value: venue.transit },
+    { icon: Car01Icon, tone: 'flamingo', label: 'Parking', value: venue.parking },
   ]
   return (
     <section id="venue" aria-labelledby="venue-title" className="relative isolate mx-auto grid max-w-6xl scroll-mt-24 gap-10 px-5 py-28 lg:grid-cols-[2fr_3fr] lg:items-center">
@@ -558,7 +558,7 @@ function Sponsors() {
       <Backdrop kind="warm" />
       <Reveal className="mx-auto flex max-w-3xl flex-col items-center px-5 text-center">
         <div className="flex gap-3">
-          <IconChip icon={Restaurant01Icon} tone="amber" size="lg" />
+          <IconChip icon={Restaurant01Icon} tone="flamingo" size="lg" />
           <IconChip icon={HeartHandshakeIcon} tone="magenta" size="lg" />
         </div>
         <Heading id="sponsors" className="mt-8">
@@ -569,7 +569,7 @@ function Sponsors() {
         </p>
         <div className="mt-10">
           <GlassDialog>
-            <GlassDialogTrigger size="lg" material="tinted" className="bg-violet-600 text-white" icon={<HugeiconsIcon icon={HeartHandshakeIcon} />} iconPosition="start">
+            <GlassDialogTrigger size="lg" material="tinted" className="bg-brand-purple text-white" icon={<HugeiconsIcon icon={HeartHandshakeIcon} />} iconPosition="start">
               Become a sponsor
             </GlassDialogTrigger>
             <GlassDialogContent>
@@ -653,6 +653,8 @@ export function EventPage({ slug: fixedSlug }: { slug?: string }) {
     </>
   )
 }
+
+
 
 
 

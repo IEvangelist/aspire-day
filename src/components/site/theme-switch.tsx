@@ -8,7 +8,7 @@ import { sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
 // The kit's own theme-turn tuning (from the sweepPage docs): a quick lean, a narrow band, a soft edge between themes.
 const TURN = { gather: 620, hold: 1, strike: 1, snap: 440, release: 220, run: 2700, tight: 28, curve: 0.12, alpha: 1.1, brightness: 1.15, dim: 1.15, swell: 0.15, tones: 0, soft: 1.2, dusk: 0.09 }
 // Aspire logo colours, deep to pale.
-const ASPIRE = ['#2a1478', '#512bd4', '#9780e5', '#dcd5f6']
+const ASPIRE = ['#1f1e33', '#512bd4', '#7455dd', '#dcd5f6']
 
 const listeners = new Set<() => void>()
 const subscribe = (fn: () => void) => {
@@ -40,3 +40,4 @@ export function ThemeSwitch() {
     </GlassButton>
   )
 }
+

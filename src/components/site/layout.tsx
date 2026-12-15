@@ -84,7 +84,7 @@ function Header() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
           <Link to="/" className="flex shrink-0 items-center gap-3">
             <img src={`${base}aspire-logo.svg`} alt="" className="size-8" />
-            <span className="font-display text-lg font-extrabold tracking-tight uppercase">Aspire Day</span>
+            <span className="font-display text-lg font-bold tracking-tight uppercase">Aspire Day</span>
           </Link>
           <nav aria-label="Sections" className="hidden items-center gap-1 lg:flex">
             {sections.map((s) => (
@@ -154,7 +154,7 @@ function Footer() {
         <div>
           <Link to="/" className="flex items-center gap-3">
             <img src={`${base}aspire-logo.svg`} alt="" className="size-11" />
-            <span className="font-display text-3xl font-extrabold tracking-tight uppercase">Aspire Day</span>
+            <span className="font-display text-3xl font-bold tracking-tight uppercase">Aspire Day</span>
           </Link>
           <p className="mt-4 max-w-sm text-lg text-fg/70">Free, community-run days for everyone building with Aspire.</p>
         </div>
@@ -182,7 +182,7 @@ function Footer() {
         </div>
       </div>
       <div className="mx-auto max-w-6xl px-5 pt-14 pb-12">
-        <p className="font-display text-xl font-extrabold tracking-tight uppercase">Follow Aspire</p>
+        <p className="font-display text-xl font-bold tracking-tight uppercase">Follow Aspire</p>
         <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {socials.map((s) => (
             <li key={s.label}>
@@ -216,5 +216,6 @@ export function Layout({ children }: { children: ReactNode }) {
     </div>
   )
 }
+
 
 

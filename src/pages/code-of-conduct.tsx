@@ -28,7 +28,7 @@ const ladder = [
 ]
 
 function H2({ children }: { children: ReactNode }) {
-  return <h2 className="font-display mt-14 text-2xl font-extrabold tracking-tight uppercase sm:text-3xl">{children}</h2>
+  return <h2 className="font-display mt-14 text-2xl font-bold tracking-tight uppercase sm:text-3xl">{children}</h2>
 }
 
 const ext = 'text-accent underline underline-offset-4 hover:text-fg'
@@ -41,7 +41,7 @@ export function CodeOfConduct() {
   }, [])
   return (
     <article className="mx-auto max-w-3xl px-5 pt-32 pb-8 text-lg leading-relaxed text-fg/80">
-      <h1 className="font-display text-4xl leading-tight font-extrabold tracking-tight text-fg uppercase sm:text-6xl">
+      <h1 className="font-display text-4xl leading-tight font-bold tracking-tight text-fg uppercase sm:text-6xl">
         Code of conduct
       </h1>
 
@@ -159,5 +159,6 @@ export function CodeOfConduct() {
     </article>
   )
 }
+
 
 

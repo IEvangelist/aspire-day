@@ -11,14 +11,14 @@ export function Backdrop({ kind }: { kind: BackdropKind }) {
   if (kind === 'brand') {
     layer = (
       <>
-        <div className="absolute inset-0 bg-[radial-gradient(42rem_26rem_at_75%_55%,rgba(124,92,255,0.18),transparent_70%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(42rem_26rem_at_75%_55%,rgba(116,85,221,0.16),transparent_70%)]" />
         <img src={`${base}aspire-logo.svg`} alt="" className="absolute top-1/2 right-[-6rem] w-[34rem] -translate-y-1/2 opacity-[0.07] sm:right-[2vw]" />
       </>
     )
   } else if (kind === 'london') {
     layer = (
       <>
-        <div className="absolute inset-0 bg-[radial-gradient(40rem_24rem_at_75%_50%,rgba(225,79,216,0.14),transparent_70%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(40rem_24rem_at_75%_50%,rgba(31,143,255,0.12),transparent_70%)]" />
         <img
           src={`${base}events/london/backdrop.webp`}
           alt=""
@@ -28,9 +28,9 @@ export function Backdrop({ kind }: { kind: BackdropKind }) {
       </>
     )
   } else if (kind === 'warm') {
-    layer = <div className="absolute inset-0 bg-[radial-gradient(44rem_24rem_at_50%_75%,rgba(255,181,71,0.16),transparent_70%)]" />
+    layer = <div className="absolute inset-0 bg-[radial-gradient(40rem_22rem_at_35%_80%,rgba(246,81,99,0.12),transparent_70%),radial-gradient(40rem_22rem_at_65%_80%,rgba(30,169,140,0.12),transparent_70%)]" />
   } else {
-    layer = <div className="absolute inset-0 bg-[radial-gradient(46rem_28rem_at_25%_50%,rgba(124,92,255,0.1),transparent_70%)]" />
+    layer = <div className="absolute inset-0 bg-[radial-gradient(46rem_28rem_at_25%_50%,rgba(116,85,221,0.09),transparent_70%)]" />
   }
   return (
     <div aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden" style={{ maskImage: fade, WebkitMaskImage: fade }}>
@@ -38,6 +38,7 @@ export function Backdrop({ kind }: { kind: BackdropKind }) {
     </div>
   )
 }
+
 
 
 
