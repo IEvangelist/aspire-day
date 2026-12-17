@@ -23,36 +23,36 @@ type Node = { type: string; props: Record<string, unknown> }
 const h = (type: string, style: Record<string, unknown>, ...children: (Node | string)[]): Node => ({ type, props: { style, children } })
 const img = (src: string, style: Record<string, unknown>): Node => ({ type: 'img', props: { src, style } })
 
+// Centre-safe layout: small link cards crop the middle 630x630 square, so everything that matters lives there.
 function frame(event: EventInfo, body: Node) {
   return h(
     'div',
     { width: 1200, height: 630, display: 'flex', position: 'relative', fontFamily: 'Poppins', color: '#fff', background: '#0f0d1d' },
-    img(backdrop, { position: 'absolute', inset: 0, width: 1200, height: 630, opacity: 0.55 }),
-    h('div', { position: 'absolute', inset: 0, display: 'flex', background: 'linear-gradient(90deg, rgba(15,13,29,0.96) 0%, rgba(15,13,29,0.82) 55%, rgba(15,13,29,0.35) 100%)' }),
-    h('div', { position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', padding: '64px 72px' }, body),
+    img(backdrop, { position: 'absolute', inset: 0, width: 1200, height: 630, opacity: 0.6 }),
+    h('div', { position: 'absolute', inset: 0, display: 'flex', background: 'radial-gradient(circle at 50% 45%, rgba(15,13,29,0.92) 0%, rgba(15,13,29,0.78) 38%, rgba(15,13,29,0.35) 75%)' }),
+    h('div', { position: 'absolute', left: 285, width: 630, top: 0, bottom: 96, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }, body),
     h(
       'div',
-      { position: 'absolute', left: 72, right: 72, bottom: 52, display: 'flex', alignItems: 'center', gap: 18 },
-      img(badge, { width: 64, height: 64 }),
-      h('div', { display: 'flex', flexDirection: 'column' },
-        h('div', { fontSize: 26, fontWeight: 700 }, `${event.title} 2027`),
-        h('div', { fontSize: 20, color: '#b9aaee' }, `${event.dateLabel}  /  ${event.venue.name}`)),
+      { position: 'absolute', left: 285, width: 630, bottom: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14 },
+      img(badge, { width: 52, height: 52 }),
+      h('div', { display: 'flex', flexDirection: 'column', alignItems: 'flex-start' },
+        h('div', { fontSize: 22, fontWeight: 700 }, `${event.title} 2027`),
+        h('div', { fontSize: 17, color: '#b9aaee' }, `${event.dateLabel}  /  ${event.venue.name}`)),
     ),
   )
 }
 
 const pill = (text: string, solid: boolean) =>
-  h('div', { display: 'flex', alignSelf: 'flex-start', padding: '8px 20px', borderRadius: 999, fontSize: 22, fontWeight: 600, background: solid ? '#512bd4' : 'rgba(116,85,221,0.28)', color: solid ? '#fff' : '#dcd5f6' }, text)
+  h('div', { display: 'flex', padding: '6px 18px', borderRadius: 999, fontSize: 20, fontWeight: 600, background: solid ? '#512bd4' : 'rgba(116,85,221,0.35)', color: solid ? '#fff' : '#dcd5f6' }, text)
 
 function speakerCard(event: EventInfo, s: Speaker) {
   return frame(
     event,
-    h('div', { display: 'flex', alignItems: 'center', gap: 56, marginTop: 44 },
-      img(avatar(s), { width: 300, height: 300, borderRadius: 48, border: '6px solid #7455dd', objectFit: 'cover' }),
-      h('div', { display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 680 },
-        pill(s.role, s.role === 'Keynote'),
-        h('div', { fontSize: 68, fontWeight: 700, lineHeight: 1.04, letterSpacing: -1.5 }, s.name),
-        h('div', { fontSize: 28, color: '#b9aaee' }, s.title))),
+    h('div', { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 },
+      img(avatar(s), { width: 220, height: 220, borderRadius: 999, border: '6px solid #7455dd', objectFit: 'cover' }),
+      pill(s.role, s.role === 'Keynote'),
+      h('div', { fontSize: 54, fontWeight: 700, lineHeight: 1.05, letterSpacing: -1 }, s.name),
+      h('div', { fontSize: 24, color: '#b9aaee' }, s.title)),
   )
 }
 
@@ -60,12 +60,11 @@ function talkCard(event: EventInfo, talk: EventInfo['talks'][number]) {
   const people = talk.speakers.map((id) => event.speakers.find((s) => s.id === id)!).filter(Boolean)
   return frame(
     event,
-    h('div', { display: 'flex', flexDirection: 'column', gap: 22, marginTop: 40, maxWidth: 1000 },
+    h('div', { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18 },
       pill(`${talk.kind}  /  ${talk.time}`, talk.kind === 'Keynote'),
-      h('div', { fontSize: 84, fontWeight: 700, lineHeight: 1.02, letterSpacing: -2 }, talk.title.toUpperCase()),
-      h('div', { display: 'flex', alignItems: 'center', gap: 20, marginTop: 6 },
-        h('div', { display: 'flex' }, ...people.map((p, i) => img(avatar(p), { width: 96, height: 96, borderRadius: 999, border: '4px solid #0f0d1d', marginLeft: i ? -22 : 0, objectFit: 'cover' }))),
-        h('div', { fontSize: 32, fontWeight: 600 }, people.map((p) => p.name).join(' & ')))),
+      h('div', { fontSize: 66, fontWeight: 700, lineHeight: 1.02, letterSpacing: -1.5, maxWidth: 600, justifyContent: 'center' }, talk.title.toUpperCase()),
+      h('div', { display: 'flex', marginTop: 4 }, ...people.map((p, i) => img(avatar(p), { width: 120, height: 120, borderRadius: 999, border: '5px solid #0f0d1d', marginLeft: i ? -26 : 0, objectFit: 'cover' }))),
+      h('div', { fontSize: 28, fontWeight: 600 }, people.map((p) => p.name).join(' & '))),
   )
 }
 
