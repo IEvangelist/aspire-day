@@ -20,7 +20,7 @@ export function Cta({ href, label, soon, primary, size = 'lg' }: CtaProps) {
   if (href) {
     return (
       <GlassButton asChild size={size} {...look}>
-        <a href={href}>{label}</a>
+        <a href={href} {...(/^https?:/.test(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{label}</a>
       </GlassButton>
     )
   }

@@ -1,5 +1,6 @@
 import {
   AiBrain01Icon,
+  ArrowRight02Icon,
   Analytics01Icon,
   BlueskyIcon,
   Building03Icon,
@@ -52,14 +53,14 @@ import { Backdrop } from '@/components/site/backdrop'
 import { Cta } from '@/components/site/cta'
 import { IconChip, type IconTone } from '@/components/site/icon-chip'
 import { Reveal } from '@/components/site/reveal'
-import { findEvent, nextEvent, type EventInfo, type Slot } from '@/data/events'
+import { findEvent, nextEvent, speakerPath, talkPath, type EventInfo, type Slot } from '@/data/events'
 
 const base = import.meta.env.BASE_URL
 const SITE = 'https://github.com/IEvangelist/aspire-day'
 
 const soon = {
   tickets: { title: 'Tickets open soon', description: 'Free tickets will be announced here first.' },
-  cfp: { title: 'Call for speakers opens soon', description: 'Check back shortly to submit your talk.' },
+  cfp: { title: 'Call for speakers opens 18 December', description: 'Submissions close 16 January.' },
 }
 
 function Heading({ id, children, className = '' }: { id: string; children: ReactNode; className?: string }) {
@@ -368,6 +369,8 @@ const topics: { icon: IconSvgElement; tone: IconTone; label: string }[] = [
 
 function Speak({ event }: { event: EventInfo }) {
   const open = event.agenda.filter((s) => s.title === 'Session slot open')
+  const lineup = event.agenda.filter((s) => s.speakers?.length || s.title === 'Session slot open')
+  const byId = (id: string) => event.speakers.find((p) => p.id === id)
   return (
     <section id="speak" aria-labelledby="speak-title" className="dark relative isolate scroll-mt-24 overflow-hidden bg-[#0f0d1d] py-28 text-fg">
       <div
@@ -396,28 +399,48 @@ function Speak({ event }: { event: EventInfo }) {
           <div className="mt-10">
             <Cta href={event.links.cfp} label="Submit a talk" primary soon={soon.cfp} />
           </div>
+          {event.cfpWindow && <p className="mt-4 text-sm text-fg/65">{event.cfpWindow}</p>}
         </Reveal>
         <Reveal delay={0.1}>
           <GlassCard material="tinted" className="bg-[#1f1e33]/60 p-6 sm:p-8">
             <div className="flex items-center justify-between gap-4">
               <h3 className="font-display text-xl font-bold tracking-tight uppercase">The lineup</h3>
-              <span className="rounded-full bg-brand-primary/25 px-3 py-1 text-sm font-semibold text-brand-secondary">{open.length} slots open</span>
+              <span className="rounded-full bg-brand-primary/25 px-3 py-1 text-sm font-semibold text-brand-secondary">{event.speakers.length} confirmed, {open.length} open</span>
             </div>
             <ol className="mt-6 grid gap-2.5">
-              {open.map((s, i) => (
-                <li key={s.time} className="flex items-center gap-4 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] px-4 py-3">
-                  <span className="w-12 shrink-0 text-sm font-semibold text-brand-secondary tabular-nums">{s.time}</span>
-                  <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full border border-dashed border-white/25 text-white/50">
-                    <HugeiconsIcon icon={Mic01Icon} className="size-4" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-semibold">Your talk here</p>
-                    <p className="truncate text-sm text-fg/60">Suggested: {topics[i % topics.length].label}</p>
-                  </div>
-                </li>
-              ))}
+              {lineup.map((s, i) => {
+                const people = (s.speakers ?? []).map(byId).filter((p) => p !== undefined)
+                if (people.length) {
+                  return (
+                    <li key={s.time} className="relative flex items-center gap-4 rounded-2xl border border-white/12 bg-white/[0.06] px-4 py-3 transition-colors hover:border-white/30 hover:bg-white/[0.1]">
+                      <span className="w-12 shrink-0 text-sm font-semibold text-brand-secondary tabular-nums">{s.time}</span>
+                      <span className="flex shrink-0 -space-x-3">
+                        {people.map((p) => (
+                          <img key={p.id} src={`${base}${p.avatar}`} alt="" width={40} height={40} className="size-10 rounded-full border-2 border-[#1f1e33] object-cover" />
+                        ))}
+                      </span>
+                      <div className="min-w-0">
+                        <Link to={s.talk ? talkPath(event, s.talk) : '#'} className="font-semibold after:absolute after:inset-0 after:content-['']">{s.title}</Link>
+                        <p className="truncate text-sm text-fg/70">{people.map((p) => p.name).join(' & ')}</p>
+                      </div>
+                    </li>
+                  )
+                }
+                return (
+                  <li key={s.time} className="flex items-center gap-4 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] px-4 py-3">
+                    <span className="w-12 shrink-0 text-sm font-semibold text-brand-secondary tabular-nums">{s.time}</span>
+                    <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full border border-dashed border-white/25 text-white/50">
+                      <HugeiconsIcon icon={Mic01Icon} className="size-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-semibold">Your talk here</p>
+                      <p className="truncate text-sm text-fg/60">Suggested: {topics[i % topics.length].label}</p>
+                    </div>
+                  </li>
+                )
+              })}
             </ol>
-            <p className="mt-5 text-sm text-fg/60">Speakers are announced once the call for speakers closes.</p>
+            <p className="mt-5 text-sm text-fg/60">More speakers are announced once the call for speakers closes.</p>
           </GlassCard>
         </Reveal>
       </div>
@@ -425,12 +448,42 @@ function Speak({ event }: { event: EventInfo }) {
   )
 }
 
+function Speakers({ event }: { event: EventInfo }) {
+  return (
+    <section id="speakers" aria-labelledby="speakers-title" className="relative isolate mx-auto max-w-6xl scroll-mt-24 px-5 py-28">
+      <Backdrop kind="calm" />
+      <Reveal>
+        <Heading id="speakers">Confirmed speakers</Heading>
+        <p className="mt-4 max-w-[55ch] text-fg/70">More names land once the call for speakers closes on 16 January.</p>
+      </Reveal>
+      <ul className="mt-10 grid gap-5 md:grid-cols-3">
+        {event.speakers.map((p, i) => (
+          <Reveal key={p.id} delay={i * 0.08} className="h-full">
+            <li className="relative flex h-full flex-col rounded-3xl border border-fg/10 bg-fg/[0.03] p-6 transition-colors hover:border-accent/40 hover:bg-fg/[0.06]">
+              <div className="flex items-center gap-4">
+                <img src={`${base}${p.avatar}`} alt={p.name} width={80} height={80} loading="lazy" className="size-20 rounded-2xl object-cover shadow-[0_12px_30px_-12px_rgba(81,43,212,0.6)]" />
+                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${p.role === 'Keynote' ? 'bg-brand-purple text-white' : 'bg-brand-primary/15 text-accent'}`}>{p.role}</span>
+              </div>
+              <h3 className="mt-5 text-xl font-semibold text-fg">{p.name}</h3>
+              <p className="text-sm text-accent">{p.title}</p>
+              <p className="mt-3 flex-1 text-sm leading-relaxed text-fg/75">{p.bio}</p>
+              <Link to={speakerPath(event, p.id)} className="mt-5 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-accent underline-offset-4 hover:underline after:absolute after:inset-0 after:content-['']">
+                About {p.name.split(' ')[0]}
+                <HugeiconsIcon icon={ArrowRight02Icon} className="size-4" />
+              </Link>
+            </li>
+          </Reveal>
+        ))}
+      </ul>
+    </section>
+  )
+}
 function slotLook(s: Slot): { icon: IconSvgElement; tone: IconTone } {
   if (s.title.startsWith('Doors')) return { icon: Door01Icon, tone: 'mint' }
   if (s.title === 'Lunch') return { icon: Restaurant01Icon, tone: 'flamingo' }
   if (s.title.startsWith('Coffee')) return { icon: Coffee01Icon, tone: 'flamingo' }
   if (s.kind === 'panel') return { icon: UserGroupIcon, tone: 'magenta' }
-  if (s.title.startsWith('Welcome')) return { icon: Presentation01Icon, tone: 'purple' }
+  if (s.title === 'Keynote') return { icon: Presentation01Icon, tone: 'purple' }
   return { icon: Mic01Icon, tone: 'purple' }
 }
 
@@ -469,7 +522,11 @@ function Agenda({ event }: { event: EventInfo }) {
                 <span className="w-14 shrink-0 font-semibold text-accent tabular-nums">{s.time}</span>
                 <IconChip icon={look.icon} tone={look.tone} size="sm" />
                 <div>
+                  {s.talk ? (
+                  <Link to={talkPath(event, s.talk)} className="text-lg font-semibold text-fg underline-offset-4 hover:text-accent hover:underline">{s.title}</Link>
+                ) : (
                   <p className={s.kind === 'break' ? 'text-fg/65' : 'text-lg font-semibold text-fg'}>{s.title}</p>
+                )}
                   {s.speaker && <p className="text-sm text-accent">{s.speaker}</p>}
                   {s.note && s.kind !== 'break' && <p className="text-sm text-fg/60">{s.note}</p>}
                 </div>
@@ -604,7 +661,7 @@ const faqs = [
   { value: 'cost', q: 'How much does it cost?', a: 'Nothing. Aspire Day is free to attend, thanks to our sponsors.' },
   { value: 'who', q: 'Who is it for?', a: "Anyone building distributed apps. Aspire's code-first AppHost, in C# or TypeScript, models and runs your services in Python, JavaScript, Go, Java, .NET and containers, then observes and deploys them. Bring your stack." },
   { value: 'maui', q: 'How does this relate to MAUI Day?', a: 'MAUI Day London runs at the same venue on the same day. They are separate events with separate tickets.' },
-  { value: 'record', q: 'Will sessions be recorded?', a: 'Plans for recordings will be shared closer to the day. The closing panel is never recorded.' },
+  { value: 'record', q: 'Will sessions be recorded?', a: 'No. Talks are not recorded, so the day is about being in the room together.' },
   { value: 'access', q: 'Is the venue accessible?', a: 'Accessibility details for the venue will be shared here. Let the organizers know what you need and we will help.' },
 ]
 
@@ -646,6 +703,7 @@ export function EventPage({ slug: fixedSlug }: { slug?: string }) {
       <Glance event={event} />
       <About event={event} />
       <Speak event={event} />
+      <Speakers event={event} />
       <Agenda event={event} />
       <Venue event={event} />
       <Sponsors />
@@ -653,6 +711,7 @@ export function EventPage({ slug: fixedSlug }: { slug?: string }) {
     </>
   )
 }
+
 
 
 

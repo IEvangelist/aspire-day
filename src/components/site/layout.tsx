@@ -9,10 +9,11 @@ import { GlassToaster } from '@/components/liquid-glass/glass-toast'
 import { Cta } from '@/components/site/cta'
 import { socials } from '@/components/site/socials'
 import { ThemeSwitch } from '@/components/site/theme-switch'
-import { nextEvent } from '@/data/events'
+import { findEvent, nextEvent } from '@/data/events'
 
 export const sections = [
   { id: 'about', label: 'About' },
+  { id: 'speakers', label: 'Speakers' },
   { id: 'speak', label: 'Speak' },
   { id: 'agenda', label: 'Agenda' },
   { id: 'venue', label: 'Venue' },
@@ -60,7 +61,9 @@ function Header() {
   const active = useActiveSection(pathname)
   const [scrolled, setScrolled] = useState(false)
   const sentinel = useRef<HTMLDivElement>(null)
-  const page = pathname === '/code-of-conduct' ? '/' : pathname
+  const segment = pathname.split('/')[1]
+  const page = findEvent(segment) ? `/${segment}` : '/'
+  const onEventPage = pathname === '/' || pathname.replace(/\/$/, '') === page
 
   useEffect(() => {
     const el = sentinel.current
@@ -71,7 +74,7 @@ function Header() {
   }, [])
 
   // Over the hero the bar is part of the dark artwork; once scrolled it takes the page's theme.
-  const overHero = !scrolled && pathname !== '/code-of-conduct'
+  const overHero = !scrolled && onEventPage
 
   return (
     <>
